@@ -190,7 +190,10 @@ class Resampling:
         """
         unique, ups_counts = np.unique(idx, return_counts=True)
         component._unique_global_objects += len(unique)
-        max_ups = ups_counts.max()
+        if ups_counts.size > 1:
+            max_ups = ups_counts.max()
+        else:
+            max_ups = 0
         component._ups_max = max_ups if max_ups > component._ups_max else component._ups_max
 
     def _finalise_component(self, component: Component) -> None:

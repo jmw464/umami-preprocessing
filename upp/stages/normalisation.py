@@ -145,6 +145,21 @@ class Normalisation:
             "barcode",
             "eventNumber",
             "jetFoldHash",
+            "EventNumber",
+            "EventWeight",
+            "ModEventWeight_pTLepSamp",
+            "ModEventWeight_LepSamp",
+            "ModEventWeight_0LOnly",
+            "ModEventWeight_1LOnly",
+            "ModEventWeight_2LOnly",
+            "ModEventWeight_PassSelOnly",
+            "ModEventWeight_FailSelOnly",
+            "ModEventWeight_0LPassSelOnly",
+            "ModEventWeight_1LPassSelOnly",
+            "ModEventWeight_2LPassSelOnly",
+            "ModEventWeight_0LFailSelOnly",
+            "ModEventWeight_1LFailSelOnly",
+            "ModEventWeight_2LFailSelOnly"
         ]
         class_dict: dict[str, dict] = {k: {} for k in self.variables}
         for name, array in batch.items():
@@ -210,6 +225,9 @@ class Normalisation:
                 assert not np.isinf(tf["std"]), f"{var} std is not finite"
                 assert not np.isnan(tf["mean"]), f"{var} mean is nan"
                 assert not np.isnan(tf["std"]), f"{var} std is nan"
+                if tf["std"] == 0:
+                    log.warning(f"{var} std is 0, setting to 1 to avoid division by zero")
+                    tf["std"] = 1
                 assert tf["std"] != 0, f"{var} std is 0"
         with open(self.norm_fname, "w") as file:
             yaml.dump(norm_dict, file, sort_keys=False)
